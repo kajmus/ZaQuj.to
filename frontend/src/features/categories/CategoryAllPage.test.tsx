@@ -27,7 +27,6 @@ describe('CategoryAllPage', () => {
     )
 
     expect(await screen.findByRole('heading', { name: 'Biologia' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /quizy/i })).toBeDisabled()
     expect(screen.getByRole('link', { name: /fiszki/i })).toHaveAttribute(
       'href',
       '/flashcards/category/3',

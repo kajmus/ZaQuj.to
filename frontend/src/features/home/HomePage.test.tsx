@@ -119,7 +119,6 @@ describe('HomePage', () => {
       'href',
       '/flashcards',
     )
-    expect(screen.getByRole('button', { name: /quizy/i })).toBeDisabled()
   })
 
   it('otwiera tematy po wybraniu kategorii z homepage', async () => {

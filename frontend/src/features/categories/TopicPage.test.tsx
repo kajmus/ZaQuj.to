@@ -34,7 +34,7 @@ describe('TopicPage', () => {
       'href',
       '/flashcards/topic/12',
     )
-    expect(screen.getByRole('button', { name: /quizy/i })).toBeDisabled()
+    expect(screen.getByRole('link', { name: /quizy/i })).toHaveAttribute('href', '/quiz/topic/12')
     expect(fetchMock).toHaveBeenCalledWith('/api/topics/12')
 
     await user.click(screen.getByRole('link', { name: /fiszki/i }))

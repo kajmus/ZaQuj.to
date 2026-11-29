@@ -9,6 +9,7 @@ import CategoryAllPage from '../features/categories/CategoryAllPage'
 import { CounterProvider } from '../features/state-demo/CounterContext'
 import AuthPage from '../features/auth/AuthPage'
 import AllQuestionsPage from '../features/home/AllQuestionsPage'
+import QuizPage from '../features/abcd_quiz/QuizPage'
 
 export default function App() {
   return (
@@ -26,6 +27,9 @@ export default function App() {
         <Route path="/flashcards" element={<FlashcardsPage />} />
         <Route path="/flashcards/topic/:topicId" element={<FlashcardsPage />} />
         <Route path="/flashcards/category/:categoryId" element={<FlashcardsPage />} />
+        <Route path="/quiz" element={<QuizPage />} />
+        <Route path="/quiz/topic/:topicId" element={<QuizPage />} />
+        <Route path="/quiz/category/:categoryId" element={<QuizPage />} />
       </Routes>
     </BrowserRouter>
     </CounterProvider>
