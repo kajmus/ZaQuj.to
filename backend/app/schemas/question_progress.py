@@ -7,6 +7,11 @@ class QuestionProgressUpdate(BaseModel):
     last_is_correct: bool
 
 
+class QuestionProgressBulkUpdate(BaseModel):
+    id_question: int
+    last_is_correct: bool
+
+
 class QuestionProgressResponse(BaseModel):
     id_progress: int
     id_question: int
