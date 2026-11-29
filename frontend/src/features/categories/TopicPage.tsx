@@ -71,7 +71,7 @@ export default function TopicPage() {
 
             <Link
               to={`/quiz/topic/${topicId}`}
-              className="flex min-h-40 flex-col items-start justify-between gap-5 rounded-xl border-2 border-teal-700 bg-white p-6 text-left text-teal-700 transition-colors hover:bg-slate-50 text-indigo-700"
+              className="flex min-h-40 flex-col items-start justify-between gap-5 rounded-xl border-2 border-indigo-700 bg-white p-6 text-left text-indigo-700 transition-colors hover:bg-slate-50"
             >
               <span className="flex items-center gap-3">
                 <svg
