@@ -43,7 +43,6 @@ describe('Aplikacja i nawigacja', () => {
     expect(screen.getByRole('heading', { name: 'Zaloguj się' })).toBeInTheDocument()
   })
 
-  it('wyświetla funkcje nauki po odświeżeniu aplikacji z aktywną sesją', () => {
   it('otwiera wybór globalnej nauki po odświeżeniu z aktywną sesją', async () => {
     const user = userEvent.setup()
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({
