@@ -20,6 +20,9 @@ export default function CategoriesPage() {
         </header>
 
         <CategorySelector />
+
+        <section aria-label="Powtórka" className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        </section>
       </div>
     </main>
   )

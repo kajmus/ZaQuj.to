@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { fetchTopic } from './api'
+import RepeatButton from '../RepeatButton'
 
 export default function TopicPage() {
   const { topicId } = useParams()
@@ -94,6 +95,8 @@ export default function TopicPage() {
                 Sprawdź swoją wiedzę z tego tematu.
               </span>
             </Link>
+
+            <RepeatButton />
           </section>
         )}
       </div>

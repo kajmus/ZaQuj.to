@@ -40,10 +40,16 @@ describe('menu kategorii i tematów', () => {
       'href',
       '/categories/3/topics',
     )
+    expect(screen.getByRole('button', { name: /powtórka/i })).toBeDisabled()
     expect(screen.getByRole('link', { name: 'Historia' })).toHaveAttribute(
       'href',
       '/categories/8/topics',
     )
+    expect(
+      screen.getByRole('link', { name: 'Historia' }).compareDocumentPosition(
+        screen.getByRole('button', { name: /powtórka/i }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledWith('/api/categories/')
   })
 

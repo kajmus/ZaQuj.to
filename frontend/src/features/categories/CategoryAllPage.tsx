@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { fetchCategory } from './api'
+import RepeatButton from '../RepeatButton'
 
 export default function CategoryAllPage() {
   const { categoryId } = useParams()
@@ -76,6 +77,7 @@ export default function CategoryAllPage() {
                 Sprawdź swoją wiedzę z tej kategorii.
               </span>
             </Link>
+            <RepeatButton />
           </section>
         )}
       </div>
