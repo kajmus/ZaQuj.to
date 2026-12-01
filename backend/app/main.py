@@ -1,7 +1,20 @@
+from contextlib import asynccontextmanager
+from typing import AsyncIterator
+
 from fastapi import FastAPI, APIRouter, HTTPException
 from app.api.v1.api import api_router
+from app.core.migrations import upgrade_database
 from fastapi.middleware.cors import CORSMiddleware
-app = FastAPI()
+from starlette.concurrency import run_in_threadpool
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    await run_in_threadpool(upgrade_database)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 
 app.include_router(api_router, prefix="/api")
