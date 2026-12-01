@@ -30,11 +30,17 @@ describe('TopicPage', () => {
     )
 
     expect(await screen.findByRole('heading', { name: 'Układ krążenia' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /powtórka/i })).toBeDisabled()
     expect(screen.getByRole('link', { name: /fiszki/i })).toHaveAttribute(
       'href',
       '/flashcards/topic/12',
     )
-    expect(screen.getByRole('button', { name: /quizy/i })).toBeDisabled()
+    expect(screen.getByRole('link', { name: /quizy/i })).toHaveAttribute('href', '/quiz/topic/12')
+    expect(
+      screen.getByRole('link', { name: /quizy/i }).compareDocumentPosition(
+        screen.getByRole('button', { name: /powtórka/i }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledWith('/api/topics/12')
 
     await user.click(screen.getByRole('link', { name: /fiszki/i }))

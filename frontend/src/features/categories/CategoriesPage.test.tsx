@@ -40,6 +40,7 @@ describe('menu kategorii i tematów', () => {
       'href',
       '/categories/3/topics',
     )
+    expect(screen.queryByRole('button', { name: /powtórka/i })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Historia' })).toHaveAttribute(
       'href',
       '/categories/8/topics',
