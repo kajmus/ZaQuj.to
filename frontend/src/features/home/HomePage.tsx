@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { isSessionActive } from '../../lib/session'
 import LogoutButton from '../auth/LogoutButton'
 import CategorySelector from '../categories/CategorySelector'
+import RepeatButton from '../RepeatButton'
 
 
 interface HomeTileProps {
@@ -184,27 +185,7 @@ export default function HomePage() {
                                 }
                             />
 
-                            <HomeTile
-                                title="Powtórka"
-                                description="Wróć do pytań, które wymagają jeszcze utrwalenia."
-                                accent="border-slate-400 text-slate-500"
-                                disabled
-                                icon={
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.8"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        aria-hidden="true"
-                                    >
-                                        <path d="M3 12a9 9 0 0 1 15.4-6.4L21 8" />
-                                        <path d="M21 3v5h-5M21 12a9 9 0 0 1-15.4 6.4L3 16" />
-                                        <path d="M3 21v-5h5" />
-                                    </svg>
-                                }
-                            />
+                            <RepeatButton />
                         </>
                     )}
                 </section>

@@ -46,11 +46,9 @@ export default function AllQuestionsPage() {
             </span>
           </Link>
 
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            className="flex min-h-40 cursor-not-allowed flex-col items-start justify-between gap-5 rounded-xl border-2 border-slate-400 bg-white p-6 text-left text-slate-500 opacity-60"
+          <Link
+            to="/quiz"
+            className="flex min-h-40 flex-col items-start justify-between gap-5 rounded-xl border-2 border-purple-700 bg-white p-6 text-left text-indigo-700 transition-colors hover:bg-slate-50"
           >
             <span className="flex items-center gap-3">
               <svg
@@ -72,7 +70,7 @@ export default function AllQuestionsPage() {
             <span className="text-sm text-slate-600">
               Sprawdź swoją wiedzę z pytań z całej bazy.
             </span>
-          </button>
+          </Link>
         </section>
       </div>
     </main>

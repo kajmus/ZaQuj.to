@@ -1,4 +1,3 @@
-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -63,7 +62,7 @@ describe('Aplikacja i nawigacja', () => {
     await user.click(screen.getByRole('link', { name: /^Wszystkie/ }))
     expect(screen.getByRole('heading', { name: 'Wszystkie pytania' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /fiszki/i })).toHaveAttribute('href', '/flashcards')
-    expect(screen.getByRole('button', { name: /quizy/i })).toBeDisabled()
+    expect(screen.getByRole('link', { name: /quizy/i })).toHaveAttribute('href', '/quiz')
   })
 
   it('wylogowuje użytkownika i wraca do strony głównej', async () => {
