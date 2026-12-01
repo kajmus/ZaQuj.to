@@ -8,6 +8,7 @@ import TopicPage from '../features/categories/TopicPage'
 import CategoryAllPage from '../features/categories/CategoryAllPage'
 import { CounterProvider } from '../features/state-demo/CounterContext'
 import AuthPage from '../features/auth/AuthPage'
+import RequireAuth from './RequireAuth'
 import AllQuestionsPage from '../features/home/AllQuestionsPage'
 import QuizPage from '../features/abcd_quiz/QuizPage'
 
@@ -19,17 +20,19 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/all" element={<AllQuestionsPage />} />
         <Route path="/login" element={<AuthPage />} />
-        <Route path="/dummy" element={<DummyPage />} />
-        <Route path="/categories" element={<CategoriesPage />} />
-        <Route path="/categories/:categoryId/topics" element={<TopicsPage />} />
-        <Route path="/categories/:categoryId/all" element={<CategoryAllPage />} />
-        <Route path="/topics/:topicId" element={<TopicPage />} />
-        <Route path="/flashcards" element={<FlashcardsPage />} />
-        <Route path="/flashcards/topic/:topicId" element={<FlashcardsPage />} />
-        <Route path="/flashcards/category/:categoryId" element={<FlashcardsPage />} />
-        <Route path="/quiz" element={<QuizPage />} />
-        <Route path="/quiz/topic/:topicId" element={<QuizPage />} />
-        <Route path="/quiz/category/:categoryId" element={<QuizPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/dummy" element={<DummyPage />} />
+          <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="/categories/:categoryId/topics" element={<TopicsPage />} />
+          <Route path="/categories/:categoryId/all" element={<CategoryAllPage />} />
+          <Route path="/topics/:topicId" element={<TopicPage />} />
+          <Route path="/flashcards" element={<FlashcardsPage />} />
+          <Route path="/flashcards/topic/:topicId" element={<FlashcardsPage />} />
+          <Route path="/flashcards/category/:categoryId" element={<FlashcardsPage />} />
+          <Route path="/quiz" element={<QuizPage />} />
+          <Route path="/quiz/topic/:topicId" element={<QuizPage />} />
+          <Route path="/quiz/category/:categoryId" element={<QuizPage />} />
+          </Route>
       </Routes>
     </BrowserRouter>
     </CounterProvider>

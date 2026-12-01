@@ -1,7 +1,8 @@
 
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { isSessionActive } from '../../lib/session'
+import LogoutButton from '../auth/LogoutButton'
 import CategorySelector from '../categories/CategorySelector'
 import RepeatButton from '../RepeatButton'
 
@@ -84,10 +85,20 @@ function HomeTile({
 }
 
 export default function HomePage() {
-    const [isLoggedIn] = useState(isSessionActive)
+    const [isLoggedIn, setIsLoggedIn] = useState(isSessionActive)
+
+    useEffect(() => {
+        function syncSession() {
+            setIsLoggedIn(isSessionActive())
+        }
+
+        window.addEventListener('app-session-change', syncSession)
+        return () => window.removeEventListener('app-session-change', syncSession)
+    }, [])
 
     return (
         <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-900 sm:px-8">
+            {isLoggedIn && <LogoutButton />}
             <div className="mx-auto max-w-3xl">
                 <header className="mb-10">
                     <div className="flex items-start justify-between gap-4">
