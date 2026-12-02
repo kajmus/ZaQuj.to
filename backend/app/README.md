@@ -38,6 +38,7 @@ pip freeze > requirements.txt
 
 
 python -m uvicorn app.main:app --reload
+Przy starcie backend automatycznie tworzy bazę danych, uruchamia brakujące migracje Alembic i ładuje dane początkowe.
 
 5. Wyjście z venv
 
@@ -73,6 +74,7 @@ pip install -r requirements.txt
 
 
 python -m uvicorn app.main:app --reload
+Przy starcie backend automatycznie tworzy bazę danych, uruchamia brakujące migracje Alembic i ładuje dane początkowe.
 
 5. Wyjście z venv
 
