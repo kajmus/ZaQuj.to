@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import QuizCard from './QuizCard'
 import { fetchCategoryQuizQuestions, fetchQuizQuestions, type QuizQuestion } from './quiz-api'
+import { saveQuestionProgress } from '../../lib/question-progress'
 
 interface QuizPageProps {
   questions?: QuizQuestion[]
@@ -30,6 +31,7 @@ export default function QuizPage({ questions }: QuizPageProps) {
   const [correctCount, setCorrectCount] = useState(0)
   const [incorrectCount, setIncorrectCount] = useState(0)
   const [isComplete, setIsComplete] = useState(false)
+  const [progressSaveError, setProgressSaveError] = useState(false)
 
   const activeQuestions = useMemo(
     () => shuffle(questions ?? loadedQuestions),
@@ -64,12 +66,17 @@ export default function QuizPage({ questions }: QuizPageProps) {
   function selectAnswer(answer: string) {
     if (!currentQuestion || selectedAnswer !== null) return
 
+    const isCorrect = answer === currentQuestion.correctAnswer
     setSelectedAnswer(answer)
-    if (answer === currentQuestion.correctAnswer) {
+    setProgressSaveError(false)
+    if (isCorrect) {
       setCorrectCount((count) => count + 1)
     } else {
       setIncorrectCount((count) => count + 1)
     }
+
+    void saveQuestionProgress(currentQuestion.id, isCorrect)
+      .catch(() => setProgressSaveError(true))
   }
 
   function showNextQuestion() {
@@ -102,6 +109,12 @@ export default function QuizPage({ questions }: QuizPageProps) {
           </p>
           <h1 className="mt-2 text-3xl font-bold">Quiz ABCD</h1>
         </header>
+
+        {progressSaveError && (
+          <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-800">
+            Nie udało się zapisać odpowiedzi. Wynik może nie być widoczny w postępach.
+          </p>
+        )}
 
         {isLoading ? (
           <p role="status" className="rounded-xl border border-slate-200 bg-white p-8 text-slate-600">

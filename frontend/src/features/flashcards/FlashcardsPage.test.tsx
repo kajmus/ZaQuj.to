@@ -6,11 +6,12 @@ import FlashcardsPage from './FlashcardsPage'
 import { fetchFlashcards } from './flashcards-api'
 
 const cards = [
-  { id: 'one', frontText: 'Pierwsze pytanie', backText: 'Pierwsza odpowiedź' },
-  { id: 'two', frontText: 'Drugie pytanie', backText: 'Druga odpowiedź' },
+  { id: '1', frontText: 'Pierwsze pytanie', backText: 'Pierwsza odpowiedź' },
+  { id: '2', frontText: 'Drugie pytanie', backText: 'Druga odpowiedź' },
 ]
 
 afterEach(() => {
+  localStorage.clear()
   vi.unstubAllGlobals()
 })
 
@@ -74,6 +75,51 @@ describe('FlashcardsPage', () => {
     expect(screen.getByRole('link', { name: 'Powrót do strony głównej' })).toHaveAttribute('href', '/')
     expect(screen.getByText('Poprawne: 1')).toBeInTheDocument()
     expect(screen.getByText('Niepoprawne: 1')).toBeInTheDocument()
+  })
+
+  it('zapisuje ocenę fiszki jako poprawną lub błędną odpowiedź', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem('app_session', '17')
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 204 })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(
+      <MemoryRouter>
+        <FlashcardsPage cards={cards} />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Sprawdź' }))
+    await user.click(screen.getByRole('button', { name: 'Źle' }))
+    await user.click(screen.getByRole('button', { name: 'Sprawdź' }))
+    await user.click(screen.getByRole('button', { name: 'Dobrze' }))
+
+    expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/question-progress/1', expect.objectContaining({
+      method: 'PUT',
+      body: JSON.stringify({ last_is_correct: false }),
+    }))
+    expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/question-progress/2', expect.objectContaining({
+      method: 'PUT',
+      body: JSON.stringify({ last_is_correct: true }),
+    }))
+  })
+
+  it('pokazuje błąd zapisu i kontynuuje fiszki', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem('app_session', '17')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }))
+
+    render(
+      <MemoryRouter>
+        <FlashcardsPage cards={cards} />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Sprawdź' }))
+    await user.click(screen.getByRole('button', { name: 'Źle' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nie udało się zapisać odpowiedzi.')
+    expect(screen.getByText('Drugie pytanie')).toBeInTheDocument()
   })
 
   it('pokazuje komunikat, gdy zestaw jest pusty', () => {
