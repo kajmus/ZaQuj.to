@@ -61,7 +61,7 @@ describe('QuizPage', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: 'Egzamin próbny ABCD' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Egzamin próbny' })).toBeInTheDocument()
     expect(screen.getByText('Pytanie 1 z 3')).toBeInTheDocument()
 
     const shownQuestions: string[] = []
