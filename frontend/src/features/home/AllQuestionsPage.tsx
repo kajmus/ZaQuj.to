@@ -71,6 +71,31 @@ export default function AllQuestionsPage() {
               Sprawdź swoją wiedzę z pytań z całej bazy.
             </span>
           </Link>
+
+          <Link
+            to="/trial-exam"
+            className="flex min-h-40 flex-col items-start justify-between gap-5 rounded-xl border-2 border-amber-600 bg-white p-6 text-left text-amber-700 transition-colors hover:bg-slate-50"
+          >
+            <span className="flex items-center gap-3">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="h-8 w-8"
+              >
+                <path d="M8 3h8l4 4v14H4V3h4Z" />
+                <path d="M8 12h8M8 16h8M8 8h3" />
+              </svg>
+              <span className="text-xl font-bold">Egzamin próbny</span>
+            </span>
+            <span className="text-sm text-slate-600">
+              Odpowiedz na trzy losowe pytania z całej bazy.
+            </span>
+          </Link>
         </section>
       </div>
     </main>
