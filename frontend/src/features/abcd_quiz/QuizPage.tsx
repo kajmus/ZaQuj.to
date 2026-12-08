@@ -202,7 +202,9 @@ export default function QuizPage({ questions }: QuizPageProps) {
           </>
         ) : (
           <p className="rounded-xl border border-slate-200 bg-white p-8 text-slate-600">
-            Ten zestaw nie zawiera jeszcze żadnych pytań.
+            {isIncorrectQuiz
+              ? 'Nie ma co powtarzać :)'
+              : 'Ten zestaw nie zawiera jeszcze żadnych pytań.'}
           </p>
         )}
       </div>

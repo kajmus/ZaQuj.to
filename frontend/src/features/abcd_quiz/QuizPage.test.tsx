@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import QuizPage from './QuizPage'
 
 const questions = [
@@ -84,5 +84,17 @@ describe('QuizPage', () => {
     )
 
     expect(screen.getByText('Ten zestaw nie zawiera jeszcze żadnych pytań.')).toBeInTheDocument()
+  })
+
+  it('pokazuje komunikat, gdy nie ma pytań do powtórki', () => {
+    render(
+      <MemoryRouter initialEntries={['/quiz/incorrect']}>
+        <Routes>
+          <Route path="/quiz/incorrect" element={<QuizPage questions={[]} />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Nie ma co powtarzać :)')).toBeInTheDocument()
   })
 })
