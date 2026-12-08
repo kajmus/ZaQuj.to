@@ -85,8 +85,8 @@ describe('HomePage', () => {
     ).toHaveAttribute('href', '/all')
 
     expect(
-      screen.getByRole('button', { name: /powtórka/i })
-    ).toBeDisabled()
+      screen.getByRole('link', { name: /powtórka/i })
+    ).toHaveAttribute('href', '/quiz/incorrect')
 
     expect(
       screen.getByRole('button', { name: /mój profil/i })
@@ -136,25 +136,5 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('heading', { name: 'Tematy kategorii' }),
     ).toBeInTheDocument()
-  })
-
-  it('nie pozwala rozpocząć powtórki, ponieważ akcja jest wyłączona', async () => {
-    const user = userEvent.setup()
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ items: [], total: 0 })))
-
-    startSession(1)
-    renderHomePage()
-
-    const reviewButton = screen.getByRole('button', {
-      name: /powtórka/i,
-    })
-
-    expect(reviewButton).toBeDisabled()
-
-    await user.click(reviewButton)
-
-    expect(
-      screen.queryByRole('heading', { name: 'Wszystkie pytania' })
-    ).not.toBeInTheDocument()
   })
 })

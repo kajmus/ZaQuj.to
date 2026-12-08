@@ -57,7 +57,7 @@ describe('Aplikacja i nawigacja', () => {
 
     expect(screen.getByRole('link', { name: /^Wszystkie/ })).toHaveAttribute('href', '/all')
     expect(screen.getByRole('button', { name: /mój profil/i })).toBeDisabled()
-    expect(screen.getByRole('button', { name: /powtórka/i })).toBeDisabled()
+    expect(screen.getByRole('link', { name: /powtórka/i })).toHaveAttribute('href', '/quiz/incorrect')
 
     await user.click(screen.getByRole('link', { name: /^Wszystkie/ }))
     expect(screen.getByRole('heading', { name: 'Wszystkie pytania' })).toBeInTheDocument()

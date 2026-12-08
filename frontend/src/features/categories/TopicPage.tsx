@@ -96,7 +96,7 @@ export default function TopicPage() {
               </span>
             </Link>
 
-            <RepeatButton />
+            <RepeatButton to={`/quiz/incorrect/topic/${topicId}`} />
           </section>
         )}
       </div>
