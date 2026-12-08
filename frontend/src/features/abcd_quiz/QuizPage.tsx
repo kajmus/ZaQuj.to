@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import QuizCard from './QuizCard'
-import { fetchCategoryQuizQuestions, fetchQuizQuestions, type QuizQuestion } from './quiz-api'
+import {
+  fetchCategoryQuizQuestions,
+  fetchIncorrectCategoryQuizQuestions,
+  fetchIncorrectQuizQuestions,
+  fetchIncorrectTopicQuizQuestions,
+  fetchQuizQuestions,
+  type QuizQuestion,
+} from './quiz-api'
 import { saveQuestionProgress } from '../../lib/question-progress'
 
 interface QuizPageProps {
@@ -19,6 +26,8 @@ function shuffle<T>(items: T[]): T[] {
 
 export default function QuizPage({ questions }: QuizPageProps) {
   const { topicId: routeTopicId, categoryId: routeCategoryId } = useParams()
+  const location = useLocation()
+  const isIncorrectQuiz = location.pathname.startsWith('/quiz/incorrect')
   const topicId = routeTopicId === undefined ? undefined : Number(routeTopicId)
   const categoryId = routeCategoryId === undefined ? undefined : Number(routeCategoryId)
   const [loadedQuestions, setLoadedQuestions] = useState<QuizQuestion[]>([])
@@ -47,9 +56,15 @@ export default function QuizPage({ questions }: QuizPageProps) {
     if (questions !== undefined) return
     const controller = new AbortController()
 
-    const loadQuestions = categoryId !== undefined
-      ? fetchCategoryQuizQuestions(categoryId, controller.signal)
-      : fetchQuizQuestions(topicId, controller.signal)
+    const loadQuestions = isIncorrectQuiz
+      ? categoryId !== undefined
+        ? fetchIncorrectCategoryQuizQuestions(categoryId, controller.signal)
+        : topicId !== undefined
+          ? fetchIncorrectTopicQuizQuestions(topicId, controller.signal)
+          : fetchIncorrectQuizQuestions(controller.signal)
+      : categoryId !== undefined
+        ? fetchCategoryQuizQuestions(categoryId, controller.signal)
+        : fetchQuizQuestions(topicId, controller.signal)
 
     loadQuestions
       .then((result) => {
@@ -61,7 +76,7 @@ export default function QuizPage({ questions }: QuizPageProps) {
       })
 
     return () => controller.abort()
-  }, [questions, retryCount, topicId, categoryId])
+  }, [questions, retryCount, topicId, categoryId, isIncorrectQuiz])
 
   function selectAnswer(answer: string) {
     if (!currentQuestion || selectedAnswer !== null) return
