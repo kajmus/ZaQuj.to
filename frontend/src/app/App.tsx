@@ -30,6 +30,7 @@ export default function App() {
           <Route path="/flashcards/topic/:topicId" element={<FlashcardsPage />} />
           <Route path="/flashcards/category/:categoryId" element={<FlashcardsPage />} />
           <Route path="/quiz" element={<QuizPage />} />
+          <Route path="/trial-exam" element={<QuizPage mode="trial-exam" />} />
           <Route path="/quiz/topic/:topicId" element={<QuizPage />} />
           <Route path="/quiz/category/:categoryId" element={<QuizPage />} />
           </Route>

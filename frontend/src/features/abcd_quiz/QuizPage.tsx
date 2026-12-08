@@ -5,6 +5,7 @@ import { fetchCategoryQuizQuestions, fetchQuizQuestions, type QuizQuestion } fro
 
 interface QuizPageProps {
   questions?: QuizQuestion[]
+  mode?: 'quiz' | 'trial-exam'
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -16,7 +17,7 @@ function shuffle<T>(items: T[]): T[] {
   return shuffled
 }
 
-export default function QuizPage({ questions }: QuizPageProps) {
+export default function QuizPage({ questions, mode = 'quiz' }: QuizPageProps) {
   const { topicId: routeTopicId, categoryId: routeCategoryId } = useParams()
   const topicId = routeTopicId === undefined ? undefined : Number(routeTopicId)
   const categoryId = routeCategoryId === undefined ? undefined : Number(routeCategoryId)
@@ -32,8 +33,11 @@ export default function QuizPage({ questions }: QuizPageProps) {
   const [isComplete, setIsComplete] = useState(false)
 
   const activeQuestions = useMemo(
-    () => shuffle(questions ?? loadedQuestions),
-    [questions, loadedQuestions],
+    () => {
+      const randomized = shuffle(questions ?? loadedQuestions)
+      return mode === 'trial-exam' ? randomized.slice(0, 3) : randomized
+    },
+    [questions, loadedQuestions, mode],
   )
   const currentQuestion = activeQuestions[currentIndex]
   const answers = useMemo(() => {
@@ -98,9 +102,11 @@ export default function QuizPage({ questions }: QuizPageProps) {
 
         <header className="mb-8 mt-10">
           <p className="text-sm font-semibold uppercase tracking-wide text-indigo-700">
-            Sprawdź wiedzę
+            {mode === 'trial-exam' ? 'Egzamin próbny' : 'Sprawdź wiedzę'}
           </p>
-          <h1 className="mt-2 text-3xl font-bold">Quiz ABCD</h1>
+          <h1 className="mt-2 text-3xl font-bold">
+            {mode === 'trial-exam' ? 'Egzamin próbny' : 'Quiz ABCD'}
+          </h1>
         </header>
 
         {isLoading ? (
