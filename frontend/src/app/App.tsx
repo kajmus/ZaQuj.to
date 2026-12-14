@@ -11,6 +11,7 @@ import AuthPage from '../features/auth/AuthPage'
 import RequireAuth from './RequireAuth'
 import AllQuestionsPage from '../features/home/AllQuestionsPage'
 import QuizPage from '../features/abcd_quiz/QuizPage'
+import TrialExamPage from '../features/flashcards/TrialExamPage'
 
 export default function App() {
   return (
@@ -30,7 +31,7 @@ export default function App() {
           <Route path="/flashcards/topic/:topicId" element={<FlashcardsPage />} />
           <Route path="/flashcards/category/:categoryId" element={<FlashcardsPage />} />
           <Route path="/quiz" element={<QuizPage />} />
-          <Route path="/trial-exam" element={<QuizPage mode="trial-exam" />} />
+          <Route path="/trial-exam" element={<TrialExamPage />} />
           <Route path="/quiz/topic/:topicId" element={<QuizPage />} />
           <Route path="/quiz/category/:categoryId" element={<QuizPage />} />
           </Route>
