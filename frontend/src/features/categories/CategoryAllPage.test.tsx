@@ -27,14 +27,18 @@ describe('CategoryAllPage', () => {
     )
 
     expect(await screen.findByRole('heading', { name: 'Biologia' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /powtórka/i })).toBeDisabled()
+    expect(screen.getByRole('link', { name: /powtórka/i })).toHaveAttribute(
+      'href',
+      '/quiz/incorrect/category/3',
+    )
     expect(screen.getByRole('link', { name: /fiszki/i })).toHaveAttribute(
       'href',
       '/flashcards/category/3',
     )
+
     expect(
       screen.getByRole('link', { name: /quizy/i }).compareDocumentPosition(
-        screen.getByRole('button', { name: /powtórka/i }),
+        screen.getByRole('link', { name: /powtórka/i }),
       ) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
 

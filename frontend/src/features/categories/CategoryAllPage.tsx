@@ -77,7 +77,7 @@ export default function CategoryAllPage() {
                 Sprawdź swoją wiedzę z tej kategorii.
               </span>
             </Link>
-            <RepeatButton />
+            <RepeatButton to={`/quiz/incorrect/category/${categoryId}`} />
           </section>
         )}
       </div>
