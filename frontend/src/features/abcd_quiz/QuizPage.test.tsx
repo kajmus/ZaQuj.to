@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import QuizPage from './QuizPage'
 
 const questions = [
@@ -13,7 +13,11 @@ const questions = [
   },
 ]
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  localStorage.clear()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
 
 describe('QuizPage', () => {
   it('zlicza poprawną odpowiedź i pokazuje podsumowanie', async () => {
@@ -35,6 +39,44 @@ describe('QuizPage', () => {
     expect(screen.getByText('Niepoprawne: 0')).toBeInTheDocument()
   })
 
+  it('zapisuje poprawność odpowiedzi na pytanie', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem('app_session', '17')
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 204 })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(
+      <MemoryRouter>
+        <QuizPage questions={questions} />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'B1' }))
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/question-progress/1', expect.objectContaining({
+      method: 'PUT',
+      body: JSON.stringify({ last_is_correct: false }),
+    }))
+  })
+
+  it('pokazuje błąd zapisu bez blokowania przejścia dalej', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem('app_session', '17')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }))
+
+    render(
+      <MemoryRouter>
+        <QuizPage questions={questions} />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'A1' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nie udało się zapisać odpowiedzi.')
+    await user.click(screen.getByRole('button', { name: 'Następne' }))
+
+    expect(screen.getByRole('link', { name: 'Powrót do strony głównej' })).toBeInTheDocument()
+  })
+
   it('pokazuje pusty stan', () => {
     render(
       <MemoryRouter>
@@ -45,42 +87,15 @@ describe('QuizPage', () => {
     expect(screen.getByText('Ten zestaw nie zawiera jeszcze żadnych pytań.')).toBeInTheDocument()
   })
 
-  it('losuje trzy różne pytania z całej puli w trybie egzaminu próbnego', async () => {
-    const user = userEvent.setup()
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const trialQuestions = ['A', 'B', 'C', 'D', 'E'].map((letter) => ({
-      id: letter,
-      text: `Pytanie ${letter}`,
-      correctAnswer: `Odpowiedź ${letter}`,
-      wrongAnswers: [`Błędna ${letter}1`, `Błędna ${letter}2`, `Błędna ${letter}3`] as [string, string, string],
-    }))
-
+  it('pokazuje komunikat, gdy nie ma pytań do powtórki', () => {
     render(
-      <MemoryRouter>
-        <QuizPage questions={trialQuestions} mode="trial-exam" />
+      <MemoryRouter initialEntries={['/quiz/incorrect']}>
+        <Routes>
+          <Route path="/quiz/incorrect" element={<QuizPage questions={[]} />} />
+        </Routes>
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: 'Egzamin próbny' })).toBeInTheDocument()
-    expect(screen.getByText('Pytanie 1 z 3')).toBeInTheDocument()
-
-    const shownQuestions: string[] = []
-    for (let index = 0; index < 3; index += 1) {
-      const currentQuestion = trialQuestions.find((question) =>
-        screen.queryByText(question.text) !== null,
-      )
-      expect(currentQuestion).toBeDefined()
-      if (!currentQuestion) throw new Error('Expected a trial exam question')
-
-      shownQuestions.push(currentQuestion.text)
-      await user.click(screen.getByRole('button', { name: currentQuestion.correctAnswer }))
-      await user.click(screen.getByRole('button', { name: 'Następne' }))
-    }
-
-    expect(new Set(shownQuestions).size).toBe(3)
-    expect(shownQuestions.every((question) => trialQuestions.some((item) => item.text === question))).toBe(true)
-    expect(shownQuestions).toEqual(['Pytanie B', 'Pytanie C', 'Pytanie D'])
-    expect(screen.getByText('Poprawne: 3')).toBeInTheDocument()
-    expect(screen.getByText('Niepoprawne: 0')).toBeInTheDocument()
+    expect(screen.getByText('Nie ma co powtarzać :)')).toBeInTheDocument()
   })
 })

@@ -34,6 +34,9 @@ export default function App() {
           <Route path="/trial-exam" element={<TrialExamPage />} />
           <Route path="/quiz/topic/:topicId" element={<QuizPage />} />
           <Route path="/quiz/category/:categoryId" element={<QuizPage />} />
+          <Route path="/quiz/incorrect" element={<QuizPage />} />
+          <Route path="/quiz/incorrect/topic/:topicId" element={<QuizPage />} />
+          <Route path="/quiz/incorrect/category/:categoryId" element={<QuizPage />} />
           </Route>
       </Routes>
     </BrowserRouter>

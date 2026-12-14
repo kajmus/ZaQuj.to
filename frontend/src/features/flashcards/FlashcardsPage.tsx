@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Flashcard, { type FlashcardData } from './Flashcard'
 import { fetchCategoryFlashcards, fetchFlashcards } from './flashcards-api'
+import { saveQuestionProgress } from '../../lib/question-progress'
 
 interface FlashcardsPageProps {
   cards?: FlashcardData[]
@@ -21,6 +22,7 @@ export default function FlashcardsPage({ cards }: FlashcardsPageProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [ratings, setRatings] = useState<Record<string, FlashcardRating>>({})
   const [isComplete, setIsComplete] = useState(false)
+  const [progressSaveError, setProgressSaveError] = useState(false)
   const activeCards = cards ?? loadedCards
   const isLoading = cards === undefined && loadState === 'loading'
   const loadError = cards === undefined && loadState === 'error'
@@ -61,10 +63,13 @@ export default function FlashcardsPage({ cards }: FlashcardsPageProps) {
   function rateCurrentCard(rating: FlashcardRating) {
     if (!currentCard) return
 
+    setProgressSaveError(false)
     setRatings((currentRatings) => ({
       ...currentRatings,
       [currentCard.id]: rating,
     }))
+    void saveQuestionProgress(currentCard.id, rating === 'correct')
+      .catch(() => setProgressSaveError(true))
 
     if (selectedIndex === activeCards.length - 1) {
       setIsComplete(true)
@@ -91,6 +96,12 @@ export default function FlashcardsPage({ cards }: FlashcardsPageProps) {
           </p>
           <h1 className="mt-2 text-3xl font-bold">Fiszki</h1>
         </header>
+
+        {progressSaveError && (
+          <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-800">
+            Nie udało się zapisać odpowiedzi. Wynik może nie być widoczny w postępach.
+          </p>
+        )}
 
         {isLoading ? (
           <p role="status" className="rounded-xl border border-slate-200 bg-white p-8 text-slate-600">

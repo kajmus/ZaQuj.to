@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import QuizCard from './QuizCard'
-import { fetchCategoryQuizQuestions, fetchQuizQuestions, type QuizQuestion } from './quiz-api'
+import {
+  fetchCategoryQuizQuestions,
+  fetchIncorrectCategoryQuizQuestions,
+  fetchIncorrectQuizQuestions,
+  fetchIncorrectTopicQuizQuestions,
+  fetchQuizQuestions,
+  type QuizQuestion,
+} from './quiz-api'
+import { saveQuestionProgress } from '../../lib/question-progress'
 
 interface QuizPageProps {
   questions?: QuizQuestion[]
@@ -19,6 +27,8 @@ function shuffle<T>(items: T[]): T[] {
 
 export default function QuizPage({ questions, mode = 'quiz' }: QuizPageProps) {
   const { topicId: routeTopicId, categoryId: routeCategoryId } = useParams()
+  const location = useLocation()
+  const isIncorrectQuiz = location.pathname.startsWith('/quiz/incorrect')
   const topicId = routeTopicId === undefined ? undefined : Number(routeTopicId)
   const categoryId = routeCategoryId === undefined ? undefined : Number(routeCategoryId)
   const [loadedQuestions, setLoadedQuestions] = useState<QuizQuestion[]>([])
@@ -31,6 +41,7 @@ export default function QuizPage({ questions, mode = 'quiz' }: QuizPageProps) {
   const [correctCount, setCorrectCount] = useState(0)
   const [incorrectCount, setIncorrectCount] = useState(0)
   const [isComplete, setIsComplete] = useState(false)
+  const [progressSaveError, setProgressSaveError] = useState(false)
 
   const activeQuestions = useMemo(
     () => {
@@ -49,9 +60,15 @@ export default function QuizPage({ questions, mode = 'quiz' }: QuizPageProps) {
     if (questions !== undefined) return
     const controller = new AbortController()
 
-    const loadQuestions = categoryId !== undefined
-      ? fetchCategoryQuizQuestions(categoryId, controller.signal)
-      : fetchQuizQuestions(topicId, controller.signal)
+    const loadQuestions = isIncorrectQuiz
+      ? categoryId !== undefined
+        ? fetchIncorrectCategoryQuizQuestions(categoryId, controller.signal)
+        : topicId !== undefined
+          ? fetchIncorrectTopicQuizQuestions(topicId, controller.signal)
+          : fetchIncorrectQuizQuestions(controller.signal)
+      : categoryId !== undefined
+        ? fetchCategoryQuizQuestions(categoryId, controller.signal)
+        : fetchQuizQuestions(topicId, controller.signal)
 
     loadQuestions
       .then((result) => {
@@ -63,17 +80,22 @@ export default function QuizPage({ questions, mode = 'quiz' }: QuizPageProps) {
       })
 
     return () => controller.abort()
-  }, [questions, retryCount, topicId, categoryId])
+  }, [questions, retryCount, topicId, categoryId, isIncorrectQuiz])
 
   function selectAnswer(answer: string) {
     if (!currentQuestion || selectedAnswer !== null) return
 
+    const isCorrect = answer === currentQuestion.correctAnswer
     setSelectedAnswer(answer)
-    if (answer === currentQuestion.correctAnswer) {
+    setProgressSaveError(false)
+    if (isCorrect) {
       setCorrectCount((count) => count + 1)
     } else {
       setIncorrectCount((count) => count + 1)
     }
+
+    void saveQuestionProgress(currentQuestion.id, isCorrect)
+      .catch(() => setProgressSaveError(true))
   }
 
   function showNextQuestion() {
@@ -108,6 +130,12 @@ export default function QuizPage({ questions, mode = 'quiz' }: QuizPageProps) {
             {mode === 'trial-exam' ? 'Egzamin próbny' : 'Quiz ABCD'}
           </h1>
         </header>
+
+        {progressSaveError && (
+          <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-800">
+            Nie udało się zapisać odpowiedzi. Wynik może nie być widoczny w postępach.
+          </p>
+        )}
 
         {isLoading ? (
           <p role="status" className="rounded-xl border border-slate-200 bg-white p-8 text-slate-600">
@@ -180,7 +208,9 @@ export default function QuizPage({ questions, mode = 'quiz' }: QuizPageProps) {
           </>
         ) : (
           <p className="rounded-xl border border-slate-200 bg-white p-8 text-slate-600">
-            Ten zestaw nie zawiera jeszcze żadnych pytań.
+            {isIncorrectQuiz
+              ? 'Nie ma co powtarzać :)'
+              : 'Ten zestaw nie zawiera jeszcze żadnych pytań.'}
           </p>
         )}
       </div>
