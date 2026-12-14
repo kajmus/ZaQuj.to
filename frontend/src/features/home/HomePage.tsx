@@ -117,14 +117,12 @@ export default function HomePage() {
                         </div>
 
                         {isLoggedIn && (
-                            <button
-                                type="button"
-                                disabled
-                                aria-disabled="true"
-                                className="shrink-0 cursor-not-allowed rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-500 opacity-60"
+                            <Link
+                                to="/profile"
+                                className="shrink-0 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-white focus-visible:outline-2 focus-visible:outline-indigo-600"
                             >
                                 Mój profil
-                            </button>
+                            </Link>
                         )}
                     </div>
                 </header>

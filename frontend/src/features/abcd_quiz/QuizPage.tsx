@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import QuizCard from './QuizCard'
 import { fetchCategoryQuizQuestions, fetchQuizQuestions, type QuizQuestion } from './quiz-api'
+import { saveQuestionProgress } from '../../lib/question-progress'
 
 interface QuizPageProps {
   questions?: QuizQuestion[]
@@ -30,6 +31,7 @@ export default function QuizPage({ questions }: QuizPageProps) {
   const [correctCount, setCorrectCount] = useState(0)
   const [incorrectCount, setIncorrectCount] = useState(0)
   const [isComplete, setIsComplete] = useState(false)
+  const [progressSaveError, setProgressSaveError] = useState(false)
 
   const activeQuestions = useMemo(
     () => shuffle(questions ?? loadedQuestions),
@@ -70,6 +72,9 @@ export default function QuizPage({ questions }: QuizPageProps) {
     } else {
       setIncorrectCount((count) => count + 1)
     }
+    const isCorrect = answer === currentQuestion.correctAnswer
+    void saveQuestionProgress(currentQuestion.id, isCorrect)
+      .catch(() => setProgressSaveError(true))
   }
 
   function showNextQuestion() {
@@ -152,6 +157,7 @@ export default function QuizPage({ questions }: QuizPageProps) {
               selectedAnswer={selectedAnswer}
               onAnswer={selectAnswer}
             />
+            {progressSaveError && <p role="alert" className="mt-3 text-sm text-rose-700">Nie udało się zapisać postępu odpowiedzi.</p>}
 
             {selectedAnswer !== null && (
               <button

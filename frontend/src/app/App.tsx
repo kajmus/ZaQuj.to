@@ -11,6 +11,7 @@ import AuthPage from '../features/auth/AuthPage'
 import RequireAuth from './RequireAuth'
 import AllQuestionsPage from '../features/home/AllQuestionsPage'
 import QuizPage from '../features/abcd_quiz/QuizPage'
+import ProfilePage from '../features/profile/ProfilePage'
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/all" element={<AllQuestionsPage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route element={<RequireAuth />}>
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/dummy" element={<DummyPage />} />
           <Route path="/categories" element={<CategoriesPage />} />
           <Route path="/categories/:categoryId/topics" element={<TopicsPage />} />

@@ -29,6 +29,7 @@ function renderHomePage() {
           element={<h1>Strona fiszek</h1>}
         />
         <Route path="/login" element={<h1>Strona logowania</h1>} />
+        <Route path="/profile" element={<h1>Profil użytkownika</h1>} />
       </Routes>
     </MemoryRouter>
   )
@@ -88,9 +89,7 @@ describe('HomePage', () => {
       screen.getByRole('button', { name: /powtórka/i })
     ).toBeDisabled()
 
-    expect(
-      screen.getByRole('button', { name: /mój profil/i })
-    ).toBeDisabled()
+    expect(screen.getByRole('link', { name: /mój profil/i })).toHaveAttribute('href', '/profile')
 
     expect(await screen.findByRole('link', { name: 'Biologia' })).toHaveAttribute(
       'href',
@@ -99,6 +98,17 @@ describe('HomePage', () => {
     expect(
       screen.queryByRole('button', { name: /zaloguj się/i })
     ).not.toBeInTheDocument()
+  })
+
+  it('otwiera profil z przycisku na stronie głównej', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ items: [], total: 0 })))
+    startSession(1)
+
+    renderHomePage()
+    await user.click(screen.getByRole('link', { name: /mój profil/i }))
+
+    expect(screen.getByRole('heading', { name: 'Profil użytkownika' })).toBeInTheDocument()
   })
 
   it('przenosi użytkownika do wyboru trybu dla wszystkich pytań', async () => {

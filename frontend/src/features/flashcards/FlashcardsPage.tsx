@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Flashcard, { type FlashcardData } from './Flashcard'
 import { fetchCategoryFlashcards, fetchFlashcards } from './flashcards-api'
+import { saveQuestionProgress } from '../../lib/question-progress'
 
 interface FlashcardsPageProps {
   cards?: FlashcardData[]
@@ -21,6 +22,7 @@ export default function FlashcardsPage({ cards }: FlashcardsPageProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [ratings, setRatings] = useState<Record<string, FlashcardRating>>({})
   const [isComplete, setIsComplete] = useState(false)
+  const [progressSaveError, setProgressSaveError] = useState(false)
   const activeCards = cards ?? loadedCards
   const isLoading = cards === undefined && loadState === 'loading'
   const loadError = cards === undefined && loadState === 'error'
@@ -65,6 +67,9 @@ export default function FlashcardsPage({ cards }: FlashcardsPageProps) {
       ...currentRatings,
       [currentCard.id]: rating,
     }))
+    const isCorrect = rating === 'correct'
+    void saveQuestionProgress(currentCard.id, isCorrect)
+      .catch(() => setProgressSaveError(true))
 
     if (selectedIndex === activeCards.length - 1) {
       setIsComplete(true)
@@ -139,6 +144,7 @@ export default function FlashcardsPage({ cards }: FlashcardsPageProps) {
               backText={currentCard.backText}
               onRate={rateCurrentCard}
             />
+            {progressSaveError && <p role="alert" className="mt-3 text-sm text-rose-700">Nie udało się zapisać postępu odpowiedzi.</p>}
 
             <div className="mt-4 grid grid-cols-2 gap-3 text-center" aria-live="polite">
               <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800">
