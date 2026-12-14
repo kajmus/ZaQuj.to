@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import Flashcard, { type FlashcardData } from './Flashcard'
 import { fetchFlashcards } from './flashcards-api'
+import { saveQuestionProgress } from '../../lib/question-progress'
+import {
+  createTrialExam,
+  fetchFailedTrialExamCards,
+  finishTrialExam,
+  saveTrialExamAnswer,
+} from './trial-exam-api'
 
 type Rating = 'incorrect' | 'correct'
 
@@ -19,6 +26,7 @@ interface TrialExamPageProps {
 }
 
 export default function TrialExamPage({ cards }: TrialExamPageProps) {
+  const { attemptId: repeatAttemptParam } = useParams()
   const [loadedCards, setLoadedCards] = useState<FlashcardData[]>([])
   const [loadState, setLoadState] = useState<'loading' | 'error' | 'success'>(
     cards === undefined ? 'loading' : 'success',
@@ -27,6 +35,8 @@ export default function TrialExamPage({ cards }: TrialExamPageProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [ratings, setRatings] = useState<Record<string, Rating>>({})
   const [isComplete, setIsComplete] = useState(false)
+  const [attemptId, setAttemptId] = useState<number | null>(null)
+  const [progressSaveError, setProgressSaveError] = useState(false)
 
   const examCards = useMemo(() => shuffle(cards ?? loadedCards).slice(0, 3), [cards, loadedCards])
   const currentCard = examCards[currentIndex]
@@ -37,8 +47,14 @@ export default function TrialExamPage({ cards }: TrialExamPageProps) {
     if (cards !== undefined) return
 
     const controller = new AbortController()
-    fetchFlashcards(undefined, controller.signal)
-      .then((result) => {
+    const repeatAttemptId = repeatAttemptParam === undefined ? undefined : Number(repeatAttemptParam)
+    const loadCards = repeatAttemptId === undefined
+      ? fetchFlashcards(undefined, controller.signal)
+      : fetchFailedTrialExamCards(repeatAttemptId)
+
+    loadCards
+      .then(async (result) => {
+        if (result.length > 0) setAttemptId(await createTrialExam())
         setLoadedCards(result)
         setLoadState('success')
       })
@@ -47,15 +63,32 @@ export default function TrialExamPage({ cards }: TrialExamPageProps) {
       })
 
     return () => controller.abort()
-  }, [cards, retryCount])
+  }, [cards, retryCount, repeatAttemptParam])
 
-  function rateCurrentCard(rating: Rating) {
+  async function rateCurrentCard(rating: Rating) {
     if (!currentCard) return
 
+    setProgressSaveError(false)
     setRatings((currentRatings) => ({ ...currentRatings, [currentCard.id]: rating }))
+    const saves: Promise<unknown>[] = [saveQuestionProgress(currentCard.id, rating === 'correct')]
+    if (attemptId !== null) {
+      saves.push(saveTrialExamAnswer(attemptId, currentCard.id, rating === 'correct'))
+    }
     if (currentIndex === examCards.length - 1) {
+      const results = await Promise.allSettled(saves)
+      if (results.some((result) => result.status === 'rejected')) setProgressSaveError(true)
+      if (attemptId !== null) {
+        try {
+          await finishTrialExam(attemptId)
+        } catch {
+          setProgressSaveError(true)
+        }
+      }
       setIsComplete(true)
     } else {
+      void Promise.allSettled(saves).then((results) => {
+        if (results.some((result) => result.status === 'rejected')) setProgressSaveError(true)
+      })
       setCurrentIndex((index) => index + 1)
     }
   }
@@ -97,6 +130,11 @@ export default function TrialExamPage({ cards }: TrialExamPageProps) {
           </section>
         ) : isComplete ? (
           <section className="flex flex-col items-center">
+            {progressSaveError && (
+              <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-800">
+                Nie udało się zapisać pełnego wyniku egzaminu.
+              </p>
+            )}
             <Link
               to="/"
               className="inline-flex min-h-20 w-full max-w-md items-center justify-center rounded-lg bg-indigo-700 px-6 py-4 text-center text-lg font-semibold text-white transition-colors hover:bg-indigo-800"
@@ -111,6 +149,14 @@ export default function TrialExamPage({ cards }: TrialExamPageProps) {
                 Poprawne: {correctCount}
               </p>
             </div>
+            {incorrectCount > 0 && attemptId !== null && (
+              <Link
+                to={`/trial-exam/repeat/${attemptId}`}
+                className="mt-4 inline-flex min-h-12 w-full max-w-md items-center justify-center rounded-lg border border-indigo-700 bg-white px-5 py-3 text-center font-semibold text-indigo-700 hover:bg-indigo-50"
+              >
+                Powtórz błędne karty
+              </Link>
+            )}
           </section>
         ) : currentCard ? (
           <>
